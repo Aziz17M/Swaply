@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - Swaply</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav class="navbar"><div class="navbar-inner"><div class="navbar-brand" onclick="window.location.href='index.html'"><span class="brand-swap">Swap</span><span class="brand-ly">ly</span></div><div class="navbar-links"></div><div class="navbar-actions"><button class="btn btn-outline btn-sm" onclick="window.location.href='signup.html'">Create account</button></div></div></nav>
+<div class="auth-shell">
+<section class="auth-showcase"><div class="auth-kicker">✨ Trusted by modern learners</div><h1>Continue your learning journey with Swaply.</h1><p>Exchange expertise, collaborate with ambitious people, and unlock real opportunities inside a premium community-driven platform.</p><div class="auth-floating"><div class="auth-mini-card"><strong>15K+</strong><span>Active learners exchanging skills every week.</span></div><div class="auth-mini-card"><strong>4.9/5</strong><span>Average experience rating from the community.</span></div></div></section>
+<section class="auth-panel"><div class="auth-card-modern"><div class="auth-brand"><div class="auth-brand-logo">Swaply</div><div class="auth-badge">WELCOME BACK</div></div><div class="auth-title">Sign in</div><div class="auth-description">Access your dashboard and continue building your skill network.</div><div class="form-group"><label class="form-label">Username</label><input type="text" class="form-input" id="login-email" placeholder="your_username"></div><div class="form-group"><label class="form-label">Password <a class="auth-link">Forgot password?</a></label><input type="password" class="form-input" id="login-pwd" placeholder="Enter your password"></div><div class="auth-meta"><label class="auth-check"><input type="checkbox"> Keep me signed in</label><span>Protected connection</span></div><button class="btn-auth" id="login-btn">Sign In to Swaply</button><div class="auth-divider">OR CONTINUE WITH</div><button class="btn-social"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/></svg>Continue with Google</button><div class="processing-msg" id="login-processing">Authenticating your account...</div><div class="auth-footer">New to Swaply? <a href="signup.html">Create an account</a></div></div></section></div><div class="toast" id="toast"><span class="t-icon">✓</span><span class="t-msg"></span></div>
+<script type="module">
+  import { login } from './js/api.js';
+
+  let toastTimer;
+  function showToast(msg, icon = '✓') {
+    const t = document.getElementById('toast');
+    t.querySelector('.t-icon').textContent = icon;
+    t.querySelector('.t-msg').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  async function handleLogin() {
+    const username = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-pwd').value;
+
+    if (!username || !password) {
+      showToast('Please complete all fields', '⚠️');
+      return;
+    }
+
+    const btn  = document.querySelector('.btn-auth');
+    const proc = document.getElementById('login-processing');
+    btn.disabled = true;
+    proc.classList.add('visible');
+
+    try {
+      await login(username, password);
+      showToast('Welcome back to Swaply!', '🚀');
+      setTimeout(() => window.location.href = 'dashboard.html', 1000);
+    } catch (err) {
+      const msg = err.data?.detail
+        || err.data?.non_field_errors?.[0]
+        || 'Login failed. Check your credentials.';
+      showToast(msg, '❌');
+    } finally {
+      btn.disabled = false;
+      proc.classList.remove('visible');
+    }
+  }
+
+  window.handleLogin = handleLogin;
+
+  document.getElementById('login-btn').addEventListener('click', handleLogin);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleLogin();
+  });
+</script></body></html>

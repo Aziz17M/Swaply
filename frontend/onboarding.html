@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome to Swaply</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .onboarding-shell {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f5f3ff 0%, #eef2ff 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 40px 24px;
+  }
+  .onboarding-card {
+    background: white; border-radius: 28px; padding: 48px;
+    width: 100%; max-width: 640px;
+    box-shadow: 0 25px 60px rgba(79,70,229,.12);
+    border: 1px solid rgba(255,255,255,.7);
+  }
+  .onboarding-step { display: none; }
+  .onboarding-step.active { display: block; }
+  .step-indicator {
+    display: flex; gap: 8px; margin-bottom: 36px;
+  }
+  .step-dot {
+    height: 4px; border-radius: 999px; flex: 1;
+    background: var(--gray-200); transition: background .3s;
+  }
+  .step-dot.done { background: var(--indigo-600); }
+  .onboarding-title {
+    font-size: 26px; font-weight: 800; color: var(--gray-900); margin-bottom: 8px;
+  }
+  .onboarding-sub {
+    color: var(--gray-500); font-size: 15px; margin-bottom: 28px;
+  }
+  .skill-grid {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px;
+  }
+  .skill-pill {
+    padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 500;
+    border: 1.5px solid var(--gray-200); color: var(--gray-600);
+    cursor: pointer; transition: all .15s; user-select: none;
+    background: white;
+  }
+  .skill-pill:hover { border-color: var(--indigo-400); color: var(--indigo-700); }
+  .skill-pill.selected {
+    background: var(--indigo-600); color: white;
+    border-color: var(--indigo-600);
+  }
+  .onboarding-actions {
+    display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px;
+  }
+  .skip-link {
+    font-size: 13px; color: var(--gray-400); cursor: pointer;
+    align-self: center; margin-right: auto;
+  }
+  .skip-link:hover { color: var(--gray-600); }
+  .category-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--gray-400); margin: 16px 0 8px;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<div class="onboarding-shell">
+  <div class="onboarding-card">
+
+    <!-- Progress dots -->
+    <div class="step-indicator">
+      <div class="step-dot done" id="dot-1"></div>
+      <div class="step-dot" id="dot-2"></div>
+    </div>
+
+    <!-- Step 1: Skills offered -->
+    <div class="onboarding-step active" id="step-1">
+      <div class="onboarding-title">What can you teach? 🎓</div>
+      <div class="onboarding-sub">Pick the skills you're confident sharing with others. You can always update this later.</div>
+      <div class="skill-grid" id="offered-grid">
+        <div class="skeleton" style="height:38px;width:120px;border-radius:999px"></div>
+        <div class="skeleton" style="height:38px;width:90px;border-radius:999px"></div>
+        <div class="skeleton" style="height:38px;width:110px;border-radius:999px"></div>
+      </div>
+      <div class="onboarding-actions">
+        <span class="skip-link" id="skip-1">Skip for now</span>
+        <button class="btn btn-primary" id="next-btn">Continue →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Skills wanted -->
+    <div class="onboarding-step" id="step-2">
+      <div class="onboarding-title">What do you want to learn? 🚀</div>
+      <div class="onboarding-sub">Choose skills you'd love to pick up from others in the community.</div>
+      <div class="skill-grid" id="wanted-grid"></div>
+      <div class="onboarding-actions">
+        <span class="skip-link" id="skip-2">Skip for now</span>
+        <button class="btn btn-outline" id="back-btn">← Back</button>
+        <button class="btn btn-primary" id="finish-btn">Finish Setup 🎉</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script type="module">
+import { Auth, updateMe, apiFetch } from './js/api.js';
+
+if (!Auth.isLoggedIn()) window.location.href = 'login.html';
+
+let allSkills = [];
+let selectedOffered = new Set();
+let selectedWanted  = new Set();
+
+// ── Build skill pills grouped by category ──
+function buildGrid(containerId, selectedSet) {
+  const container = document.getElementById(containerId);
+  const grouped = {};
+  allSkills.forEach(s => {
+    if (!grouped[s.category]) grouped[s.category] = [];
+    grouped[s.category].push(s);
+  });
+
+  container.innerHTML = Object.entries(grouped).map(([cat, skills]) => `
+    <div class="category-label">${cat}</div>
+    ${skills.map(s => `
+      <div class="skill-pill ${selectedSet.has(s.id) ? 'selected' : ''}"
+           data-id="${s.id}">${s.name}</div>
+    `).join('')}
+  `).join('');
+
+  container.addEventListener('click', e => {
+    const pill = e.target.closest('.skill-pill');
+    if (!pill) return;
+    const id = parseInt(pill.dataset.id);
+    if (selectedSet.has(id)) {
+      selectedSet.delete(id);
+      pill.classList.remove('selected');
+    } else {
+      selectedSet.add(id);
+      pill.classList.add('selected');
+    }
+  });
+}
+
+async function loadSkills() {
+  const res = await apiFetch('/skills/');
+  allSkills = res.results || res;
+  buildGrid('offered-grid', selectedOffered);
+}
+
+// ── Step navigation ──
+function goToStep2() {
+  document.getElementById('step-1').classList.remove('active');
+  document.getElementById('step-2').classList.add('active');
+  document.getElementById('dot-2').classList.add('done');
+  buildGrid('wanted-grid', selectedWanted);
+}
+
+function goToStep1() {
+  document.getElementById('step-2').classList.remove('active');
+  document.getElementById('step-1').classList.add('active');
+  document.getElementById('dot-2').classList.remove('done');
+}
+
+async function finish() {
+  const btn = document.getElementById('finish-btn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  try {
+    await updateMe({
+      skills_offered_ids: [...selectedOffered],
+      skills_wanted_ids:  [...selectedWanted],
+    });
+  } catch (_) {
+    // Non-blocking — still redirect
+  }
+  window.location.href = 'dashboard.html';
+}
+
+document.getElementById('next-btn').addEventListener('click', goToStep2);
+document.getElementById('back-btn').addEventListener('click', goToStep1);
+document.getElementById('finish-btn').addEventListener('click', finish);
+document.getElementById('skip-1').addEventListener('click', goToStep2);
+document.getElementById('skip-2').addEventListener('click', () => window.location.href = 'dashboard.html');
+
+loadSkills();
+</script>
+</body>
+</html>

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile - Swaply</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <div class="navbar-brand" onclick="window.location.href='index.html'"><span class="brand-swap">Swap</span><span class="brand-ly">ly</span></div>
+    <div class="navbar-links">
+      <span class="nav-link" onclick="window.location.href='dashboard.html'">Dashboard</span>
+      <span class="nav-link" onclick="window.location.href='browse.html'">Browse</span>
+      <span class="nav-link active-link">Profile</span>
+    </div>
+    <div class="navbar-actions" id="navbar-actions"></div>
+  </div>
+</nav>
+
+<div class="dash-layout">
+  <aside class="dash-sidebar">
+    <span class="sidebar-label">Menu</span>
+    <a class="sidebar-link" onclick="window.location.href='dashboard.html'">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Overview
+    </a>
+    <a class="sidebar-link" onclick="window.location.href='browse.html'">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Browse Users
+    </a>
+    <a class="sidebar-link active">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      My Profile
+    </a>
+
+    <span class="sidebar-label">Swaps</span>
+    <a class="sidebar-link" onclick="window.location.href='dashboard.html#received'">
+      <span class="sidebar-icon-wrap">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.8a16 16 0 0 0 6.29 6.29l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </span>
+      Received
+    </a>
+    <a class="sidebar-link" onclick="window.location.href='dashboard.html#sent'">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      Sent
+    </a>
+    <div class="sidebar-spacer"></div>
+    <span class="sidebar-label">Account</span>
+    <a class="sidebar-link" id="logout-link">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </a>
+  </aside>
+
+  <main class="dash-main">
+
+    <!-- Top identity card -->
+    <div class="profile-identity-card">
+      <div class="profile-identity-left">
+        <div class="avatar-lg" id="profile-avatar" style="background:#6366f1">?</div>
+        <div>
+          <div class="profile-identity-name" id="profile-username">—</div>
+          <div class="profile-identity-email" id="profile-email">—</div>
+          <div class="profile-identity-location" id="profile-location-display"></div>
+        </div>
+      </div>
+      <div class="profile-rep-block">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="#f59e0b" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <div class="profile-rep-number" id="profile-rep">—</div>
+        <div class="profile-rep-label">reputation score</div>
+      </div>
+    </div>
+
+    <!-- Skills section: two columns -->
+    <div class="profile-skills-grid">
+      <!-- Skills I Offer -->
+      <div class="profile-section-card">
+        <div class="profile-section-head">
+          <h2>Skills I Offer</h2>
+        </div>
+        <div class="profile-skill-tags" id="offered-tags"></div>
+        <button class="btn-add-skill" id="add-offered-btn">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add skill
+        </button>
+        <!-- Inline add form (hidden by default) -->
+        <div class="add-skill-form" id="add-offered-form" style="display:none">
+          <select class="form-input" id="offered-skill-select" style="font-size:13px;padding:9px 12px"></select>
+          <select class="form-input" id="offered-level-select" style="font-size:13px;padding:9px 12px">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary btn-sm" id="offered-add-confirm">Add</button>
+            <button class="btn btn-outline btn-sm" id="offered-add-cancel">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Skills I Want -->
+      <div class="profile-section-card">
+        <div class="profile-section-head">
+          <h2>Skills I Want</h2>
+        </div>
+        <div class="profile-skill-tags" id="wanted-tags"></div>
+        <button class="btn-add-skill" id="add-wanted-btn">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add skill
+        </button>
+        <div class="add-skill-form" id="add-wanted-form" style="display:none">
+          <select class="form-input" id="wanted-skill-select" style="font-size:13px;padding:9px 12px"></select>
+          <select class="form-input" id="wanted-level-select" style="font-size:13px;padding:9px 12px">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary btn-sm" id="wanted-add-confirm">Add</button>
+            <button class="btn btn-outline btn-sm" id="wanted-add-cancel">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bio section -->
+    <div class="profile-section-card" style="margin-bottom:20px">
+      <div class="profile-section-head">
+        <h2>About Me</h2>
+      </div>
+      <div class="form-group" style="margin-bottom:6px">
+        <textarea class="form-input" id="field-bio" rows="4"
+          placeholder="Tell others about yourself, your background, and what you're looking to learn…"
+          maxlength="500"></textarea>
+        <div class="char-counter"><span id="bio-count">0</span> / 500</div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="save-bio-btn">Save Bio</button>
+    </div>
+
+    <!-- Personal info section -->
+    <div class="profile-section-card">
+      <div class="profile-section-head">
+        <h2>Personal Info</h2>
+      </div>
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input class="form-input" id="field-first_name" placeholder="First name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input class="form-input" id="field-last_name" placeholder="Last name">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Location</label>
+        <input class="form-input" id="field-location" placeholder="City, Country">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Avatar URL</label>
+        <input class="form-input" id="field-avatar" placeholder="https://…">
+      </div>
+      <div style="margin-top:20px">
+        <button class="btn btn-primary btn-sm" id="save-info-btn">Save Info</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"><span class="t-icon">✓</span><span class="t-msg"></span></div>
+
+<script type="module">
+import { Auth, logout, getMe, updateMe, apiFetch } from './js/api.js';
+import { initNotifications } from './js/notifications.js';
+
+if (!Auth.isLoggedIn()) window.location.href = 'login.html';
+
+// ── Toast ──────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, icon = '✓') {
+  const t = document.getElementById('toast');
+  t.querySelector('.t-icon').textContent = icon;
+  t.querySelector('.t-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── Navbar ─────────────────────────────────────────────────────
+const storedUsername = localStorage.getItem('username') || '?';
+document.getElementById('navbar-actions').innerHTML = `
+  <div class="nav-user">
+    <div class="nav-avatar-wrap">
+      <div class="nav-avatar" id="nav-avatar-btn">${storedUsername[0].toUpperCase()}</div>
+      <span class="nav-username">${storedUsername}</span>
+      <svg class="nav-chevron" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      <div class="nav-dropdown" id="nav-dropdown">
+        <a class="nav-dropdown-item" onclick="window.location.href='profile.html'">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profile
+        </a>
+        <div class="nav-dropdown-divider"></div>
+        <a class="nav-dropdown-item nav-dropdown-item--danger" id="nav-logout-btn">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </a>
+      </div>
+    </div>
+  </div>`;
+document.getElementById('nav-avatar-btn').addEventListener('click', e => {
+  e.stopPropagation();
+  document.getElementById('nav-dropdown').classList.toggle('open');
+});
+document.addEventListener('click', () => {
+  document.getElementById('nav-dropdown')?.classList.remove('open');
+});
+document.getElementById('nav-logout-btn').addEventListener('click', logout);
+document.getElementById('logout-link').addEventListener('click', logout);
+initNotifications();
+
+// ── Avatar color ───────────────────────────────────────────────
+const AVATAR_COLORS = ['#6366f1','#8b5cf6','#ec4899','#f59e0b','#10b981','#0ea5e9','#ef4444','#14b8a6'];
+function avatarColor(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h);
+  return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
+}
+
+// ── Level badge ────────────────────────────────────────────────
+function levelBadge(level) {
+  const map = {
+    beginner:     { label: 'Beginner',     cls: 'level-beginner' },
+    intermediate: { label: 'Intermediate', cls: 'level-intermediate' },
+    advanced:     { label: 'Advanced',     cls: 'level-advanced' },
+  };
+  const m = map[level] || map.beginner;
+  return `<span class="level-badge ${m.cls}">${m.label}</span>`;
+}
+
+// ── State ──────────────────────────────────────────────────────
+let offeredSkills = []; // [{id, name, level}]
+let wantedSkills  = []; // [{id, name, level}]
+let allSkills     = [];
+
+function renderSkillTags(containerId, skills, type) {
+  const el = document.getElementById(containerId);
+  if (!skills.length) {
+    el.innerHTML = `<span style="font-size:13px;color:var(--gray-400)">None added yet.</span>`;
+    return;
+  }
+  el.innerHTML = skills.map(s => `
+    <div class="profile-skill-item">
+      <span class="skill-tag-offered" style="${type === 'wanted' ? 'background:var(--gray-100);color:var(--gray-700)' : ''}">${s.name}</span>
+      ${levelBadge(s.level || 'beginner')}
+      <button class="skill-remove-btn" data-id="${s.id}" data-type="${type}" aria-label="Remove">×</button>
+    </div>`).join('');
+}
+
+function populateSkillSelects() {
+  const opts = allSkills.map(s => `<option value="${s.id}" data-name="${s.name}">${s.name}</option>`).join('');
+  document.getElementById('offered-skill-select').innerHTML = opts;
+  document.getElementById('wanted-skill-select').innerHTML  = opts;
+}
+
+// ── Remove skill ───────────────────────────────────────────────
+async function removeSkill(id, type) {
+  if (type === 'offered') {
+    offeredSkills = offeredSkills.filter(s => s.id !== id);
+  } else {
+    wantedSkills = wantedSkills.filter(s => s.id !== id);
+  }
+  await saveSkills();
+  renderSkillTags('offered-tags', offeredSkills, 'offered');
+  renderSkillTags('wanted-tags',  wantedSkills,  'wanted');
+}
+
+document.getElementById('offered-tags').addEventListener('click', e => {
+  const btn = e.target.closest('.skill-remove-btn');
+  if (btn) removeSkill(parseInt(btn.dataset.id), 'offered');
+});
+document.getElementById('wanted-tags').addEventListener('click', e => {
+  const btn = e.target.closest('.skill-remove-btn');
+  if (btn) removeSkill(parseInt(btn.dataset.id), 'wanted');
+});
+
+// ── Add skill inline form ──────────────────────────────────────
+document.getElementById('add-offered-btn').addEventListener('click', () => {
+  document.getElementById('add-offered-form').style.display = 'flex';
+  document.getElementById('add-offered-btn').style.display  = 'none';
+});
+document.getElementById('offered-add-cancel').addEventListener('click', () => {
+  document.getElementById('add-offered-form').style.display = 'none';
+  document.getElementById('add-offered-btn').style.display  = '';
+});
+document.getElementById('offered-add-confirm').addEventListener('click', async () => {
+  const sel   = document.getElementById('offered-skill-select');
+  const level = document.getElementById('offered-level-select').value;
+  const id    = parseInt(sel.value);
+  const name  = sel.options[sel.selectedIndex].dataset.name;
+  if (!offeredSkills.find(s => s.id === id)) {
+    offeredSkills.push({ id, name, level });
+    await saveSkills();
+    renderSkillTags('offered-tags', offeredSkills, 'offered');
+  }
+  document.getElementById('add-offered-form').style.display = 'none';
+  document.getElementById('add-offered-btn').style.display  = '';
+});
+
+document.getElementById('add-wanted-btn').addEventListener('click', () => {
+  document.getElementById('add-wanted-form').style.display = 'flex';
+  document.getElementById('add-wanted-btn').style.display  = 'none';
+});
+document.getElementById('wanted-add-cancel').addEventListener('click', () => {
+  document.getElementById('add-wanted-form').style.display = 'none';
+  document.getElementById('add-wanted-btn').style.display  = '';
+});
+document.getElementById('wanted-add-confirm').addEventListener('click', async () => {
+  const sel   = document.getElementById('wanted-skill-select');
+  const level = document.getElementById('wanted-level-select').value;
+  const id    = parseInt(sel.value);
+  const name  = sel.options[sel.selectedIndex].dataset.name;
+  if (!wantedSkills.find(s => s.id === id)) {
+    wantedSkills.push({ id, name, level });
+    await saveSkills();
+    renderSkillTags('wanted-tags', wantedSkills, 'wanted');
+  }
+  document.getElementById('add-wanted-form').style.display = 'none';
+  document.getElementById('add-wanted-btn').style.display  = '';
+});
+
+async function saveSkills() {
+  try {
+    await updateMe({
+      skills_offered_ids: offeredSkills.map(s => s.id),
+      skills_wanted_ids:  wantedSkills.map(s => s.id),
+    });
+    showToast('Skills updated', '✓');
+  } catch {
+    showToast('Failed to update skills', '❌');
+  }
+}
+
+// ── Bio char counter ───────────────────────────────────────────
+document.getElementById('field-bio').addEventListener('input', e => {
+  document.getElementById('bio-count').textContent = e.target.value.length;
+});
+
+// ── Save bio ───────────────────────────────────────────────────
+document.getElementById('save-bio-btn').addEventListener('click', async () => {
+  const btn = document.getElementById('save-bio-btn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    await updateMe({ bio: document.getElementById('field-bio').value });
+    showToast('Bio saved!', '✓');
+  } catch {
+    showToast('Failed to save bio', '❌');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Save Bio';
+  }
+});
+
+// ── Save personal info ─────────────────────────────────────────
+document.getElementById('save-info-btn').addEventListener('click', async () => {
+  const btn = document.getElementById('save-info-btn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    const updated = await updateMe({
+      first_name: document.getElementById('field-first_name').value,
+      last_name:  document.getElementById('field-last_name').value,
+      location:   document.getElementById('field-location').value,
+      avatar:     document.getElementById('field-avatar').value,
+    });
+    if (updated?.location) {
+      document.getElementById('profile-location-display').textContent = updated.location;
+    }
+    showToast('Info saved!', '✓');
+  } catch {
+    showToast('Failed to save info', '❌');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Save Info';
+  }
+});
+
+// ── Load profile ───────────────────────────────────────────────
+async function loadProfile() {
+  const [me, skillsRes] = await Promise.all([
+    getMe(),
+    apiFetch('/skills/'),
+  ]);
+
+  allSkills = skillsRes.results || skillsRes;
+
+  // Reputation score — null means no reviews yet
+  const rep = (me.reputation_score !== null && me.reputation_score !== undefined)
+    ? `${me.reputation_score} / 5`
+    : 'No reviews yet';
+  document.getElementById('profile-rep').textContent = rep;
+
+  // Identity card
+  const color = avatarColor(me.username);
+  document.getElementById('profile-avatar').textContent  = me.username[0].toUpperCase();
+  document.getElementById('profile-avatar').style.background = color;
+  document.getElementById('profile-username').textContent = me.username;
+  document.getElementById('profile-email').textContent    = me.email;
+  document.getElementById('profile-location-display').textContent = me.location || '';
+
+  // Form fields
+  document.getElementById('field-first_name').value = me.first_name || '';
+  document.getElementById('field-last_name').value  = me.last_name  || '';
+  document.getElementById('field-location').value   = me.location   || '';
+  document.getElementById('field-avatar').value     = me.avatar     || '';
+  document.getElementById('field-bio').value        = me.bio        || '';
+  document.getElementById('bio-count').textContent  = (me.bio || '').length;
+
+  // Skills — store with a default level since the model doesn't persist level
+  offeredSkills = (me.skills_offered || []).map(s => ({ ...s, level: 'intermediate' }));
+  wantedSkills  = (me.skills_wanted  || []).map(s => ({ ...s, level: 'beginner' }));
+
+  renderSkillTags('offered-tags', offeredSkills, 'offered');
+  renderSkillTags('wanted-tags',  wantedSkills,  'wanted');
+  populateSkillSelects();
+}
+
+loadProfile();
+</script>
+</body>
+</html>

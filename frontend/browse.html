@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Browse - Swaply</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <div class="navbar-brand" onclick="window.location.href='index.html'"><span class="brand-swap">Swap</span><span class="brand-ly">ly</span></div>
+    <div class="navbar-links">
+      <span class="nav-link" onclick="window.location.href='dashboard.html'">Dashboard</span>
+      <span class="nav-link active-link">Browse</span>
+      <span class="nav-link" onclick="window.location.href='profile.html'">Profile</span>
+    </div>
+    <div class="navbar-actions" id="navbar-actions"></div>
+  </div>
+</nav>
+
+<div class="dash-layout">
+  <aside class="dash-sidebar">
+    <span class="sidebar-label">Menu</span>
+    <a class="sidebar-link" onclick="window.location.href='dashboard.html'">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Overview
+    </a>
+    <a class="sidebar-link active">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Browse Users
+    </a>
+    <a class="sidebar-link" onclick="window.location.href='profile.html'">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      My Profile
+    </a>
+
+    <span class="sidebar-label">Swaps</span>
+    <a class="sidebar-link" onclick="window.location.href='dashboard.html#received'">
+      <span class="sidebar-icon-wrap">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.8a16 16 0 0 0 6.29 6.29l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </span>
+      Received
+    </a>
+    <a class="sidebar-link" onclick="window.location.href='dashboard.html#sent'">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      Sent
+    </a>
+    <div class="sidebar-spacer"></div>
+    <span class="sidebar-label">Account</span>
+    <a class="sidebar-link" id="logout-link">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </a>
+  </aside>
+
+  <main class="dash-main">
+    <div class="dash-header-block" style="margin-bottom:24px">
+      <div class="dash-header-left">
+        <h1>Browse Users</h1>
+        <p>Find someone to swap skills with.</p>
+      </div>
+    </div>
+
+    <!-- Search + filter bar -->
+    <div class="browse-search-wrap">
+      <div class="browse-search-input-wrap">
+        <svg class="browse-search-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" class="browse-search-input" id="search-input" placeholder="Search by username or skill…">
+      </div>
+      <div class="filter-pills" id="filter-pills">
+        <button class="filter-pill active" data-cat="all">All</button>
+        <button class="filter-pill" data-cat="technology">Tech</button>
+        <button class="filter-pill" data-cat="language">Languages</button>
+        <button class="filter-pill" data-cat="music">Music</button>
+        <button class="filter-pill" data-cat="arts">Design &amp; Arts</button>
+        <button class="filter-pill" data-cat="sports">Sports</button>
+        <button class="filter-pill" data-cat="cooking">Cooking</button>
+        <button class="filter-pill" data-cat="business">Business</button>
+        <button class="filter-pill" data-cat="other">Other</button>
+      </div>
+    </div>
+
+    <!-- User cards grid -->
+    <div class="browse-grid" id="users-grid">
+      <div class="skeleton" style="height:280px;border-radius:16px"></div>
+      <div class="skeleton" style="height:280px;border-radius:16px"></div>
+      <div class="skeleton" style="height:280px;border-radius:16px"></div>
+      <div class="skeleton" style="height:280px;border-radius:16px"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Swap Request Modal -->
+<div class="modal-overlay" id="swap-modal" aria-modal="true" role="dialog" aria-labelledby="modal-title">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-header">
+      <div class="avatar-md" id="modal-avatar" style="background:#6366f1;flex-shrink:0">?</div>
+      <div>
+        <div class="modal-title" id="modal-title">Send swap request</div>
+        <div class="modal-subtitle">Choose what you'll exchange</div>
+      </div>
+    </div>
+    <input type="hidden" id="modal-receiver-id">
+    <div class="form-group">
+      <label class="form-label">Skill you're offering</label>
+      <select class="form-input" id="modal-skill-offered"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Skill you want in return</label>
+      <select class="form-input" id="modal-skill-wanted"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Message <span style="font-weight:400;color:var(--gray-400)">(optional)</span></label>
+      <textarea class="form-input" id="modal-message" rows="3" placeholder="Introduce yourself and explain why you'd be a great swap partner…"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="modal-cancel">Cancel</button>
+      <button class="btn btn-primary" id="modal-send">Send Request</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="t-icon">✓</span><span class="t-msg"></span></div>
+
+<script type="module">
+import { Auth, logout, getMe, apiFetch } from './js/api.js';
+import { initNotifications } from './js/notifications.js';
+
+if (!Auth.isLoggedIn()) window.location.href = 'login.html';
+
+// ── Toast ──────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, icon = '✓') {
+  const t = document.getElementById('toast');
+  t.querySelector('.t-icon').textContent = icon;
+  t.querySelector('.t-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── Navbar ─────────────────────────────────────────────────────
+const username = localStorage.getItem('username') || '?';
+document.getElementById('navbar-actions').innerHTML = `
+  <div class="nav-user">
+    <div class="nav-avatar-wrap">
+      <div class="nav-avatar" id="nav-avatar-btn">${username[0].toUpperCase()}</div>
+      <span class="nav-username">${username}</span>
+      <svg class="nav-chevron" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      <div class="nav-dropdown" id="nav-dropdown">
+        <a class="nav-dropdown-item" onclick="window.location.href='profile.html'">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profile
+        </a>
+        <div class="nav-dropdown-divider"></div>
+        <a class="nav-dropdown-item nav-dropdown-item--danger" id="nav-logout-btn">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </a>
+      </div>
+    </div>
+  </div>`;
+document.getElementById('nav-avatar-btn').addEventListener('click', e => {
+  e.stopPropagation();
+  document.getElementById('nav-dropdown').classList.toggle('open');
+});
+document.addEventListener('click', () => {
+  document.getElementById('nav-dropdown')?.classList.remove('open');
+});
+document.getElementById('nav-logout-btn').addEventListener('click', logout);
+document.getElementById('logout-link').addEventListener('click', logout);
+initNotifications();
+
+// ── State ──────────────────────────────────────────────────────
+let allUsers     = [];
+let allSkills    = [];
+let activeSearch = '';
+let activeCat    = 'all';
+
+// ── Avatar color ───────────────────────────────────────────────
+const AVATAR_COLORS = ['#6366f1','#8b5cf6','#ec4899','#f59e0b','#10b981','#0ea5e9','#ef4444','#14b8a6'];
+function avatarColor(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h);
+  return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
+}
+
+// ── Render ─────────────────────────────────────────────────────
+function userCardHtml(user) {
+  const color    = avatarColor(user.username);
+  const initial  = user.username[0].toUpperCase();
+  const hasRep   = user.reputation_score !== null && user.reputation_score !== undefined;
+  const repHtml  = hasRep
+    ? `<div class="uc-rep">
+         <svg width="14" height="14" viewBox="0 0 24 24" fill="#f59e0b" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+         ${user.reputation_score}
+       </div>`
+    : '';
+  const matchPct = user.match_score != null
+    ? `<span class="match-score-badge">${Math.round(user.match_score * 100)}% match</span>` : '';
+  const offered  = (user.skills_offered || []).slice(0, 4);
+  const wanted   = (user.skills_wanted  || []).slice(0, 4);
+  // data-category = all unique categories from offered skills
+  const cats = [...new Set((user.skills_offered || []).map(s => s.category || 'other'))].join(' ');
+
+  const offeredTags = offered.map(s =>
+    `<span class="skill-tag-offered">${s.name}</span>`).join('');
+  const wantedTags = wanted.map(s =>
+    `<span class="skill-tag-wanted">${s.name}</span>`).join('');
+
+  return `
+    <div class="user-card-v2" data-category="${cats}" data-username="${user.username.toLowerCase()}"
+         data-skills="${[...offered,...wanted].map(s=>s.name.toLowerCase()).join(' ')}">
+      <div class="uc-top">
+        <div class="uc-avatar" style="background:${color}">${initial}</div>
+        <div class="uc-info">
+          <div class="uc-name">${user.username}</div>
+          <div class="uc-location">${user.location || 'Somewhere on Earth'}</div>
+        </div>
+        <div class="uc-rep-wrap">
+          ${matchPct}
+          ${repHtml}
+        </div>
+      </div>
+      ${offered.length ? `
+        <div class="uc-section-label">Offers</div>
+        <div class="uc-tags">${offeredTags}</div>` : ''}
+      ${wanted.length ? `
+        <div class="uc-section-label">Wants</div>
+        <div class="uc-tags">${wantedTags}</div>` : ''}
+      <button class="btn btn-primary" style="width:100%;margin-top:auto;padding-top:12px"
+        data-user-id="${user.id}" data-username="${user.username}">
+        Request Swap
+      </button>
+    </div>`;
+}
+
+function applyFilters() {
+  const q = activeSearch.toLowerCase();
+  const filtered = allUsers.filter(u => {
+    const matchSearch = !q
+      || u.username.toLowerCase().includes(q)
+      || (u.skills_offered || []).some(s => s.name.toLowerCase().includes(q))
+      || (u.skills_wanted  || []).some(s => s.name.toLowerCase().includes(q));
+    const matchCat = activeCat === 'all'
+      || (u.skills_offered || []).some(s => (s.category || 'other') === activeCat);
+    return matchSearch && matchCat;
+  });
+
+  const grid = document.getElementById('users-grid');
+  grid.innerHTML = filtered.length
+    ? filtered.map(userCardHtml).join('')
+    : `<div class="browse-empty">
+        <svg width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--gray-300)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <h3>No users found</h3>
+        <p>Try a different search or filter.</p>
+       </div>`;
+}
+
+// ── Load data ──────────────────────────────────────────────────
+async function loadData() {
+  const [me, matchRes, skillsRes] = await Promise.all([
+    getMe(),
+    apiFetch('/users/matching/?limit=50').catch(() => null),
+    apiFetch('/skills/'),
+  ]);
+  allSkills = skillsRes.results || skillsRes;
+
+  if (matchRes && matchRes.length) {
+    // Matched results — attach score to each user object
+    allUsers = matchRes
+      .map(m => ({ ...m.user, match_score: m.score }))
+      .filter(u => u.id !== me.id);
+  } else {
+    // Fallback: no skills set yet, show everyone
+    const users = await apiFetch('/users/profiles/');
+    allUsers = (users.results || users).filter(u => u.id !== me.id);
+  }
+
+  applyFilters();
+  populateSkillSelects();
+}
+
+function populateSkillSelects() {
+  const opts = allSkills.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  document.getElementById('modal-skill-offered').innerHTML = opts || '<option>No skills yet</option>';
+  document.getElementById('modal-skill-wanted').innerHTML  = opts || '<option>No skills yet</option>';
+}
+
+// ── Search ─────────────────────────────────────────────────────
+document.getElementById('search-input').addEventListener('input', e => {
+  activeSearch = e.target.value;
+  applyFilters();
+});
+
+// ── Category filter pills ──────────────────────────────────────
+document.getElementById('filter-pills').addEventListener('click', e => {
+  const pill = e.target.closest('.filter-pill');
+  if (!pill) return;
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  pill.classList.add('active');
+  activeCat = pill.dataset.cat;
+  applyFilters();
+});
+
+// ── Open modal ─────────────────────────────────────────────────
+document.getElementById('users-grid').addEventListener('click', e => {
+  const btn = e.target.closest('[data-user-id]');
+  if (!btn) return;
+  const uid   = btn.dataset.userId;
+  const uname = btn.dataset.username;
+  const color = avatarColor(uname);
+
+  document.getElementById('modal-receiver-id').value = uid;
+  document.getElementById('modal-title').textContent = `Send request to ${uname}`;
+  document.getElementById('modal-avatar').textContent = uname[0].toUpperCase();
+  document.getElementById('modal-avatar').style.background = color;
+  document.getElementById('modal-message').value = '';
+
+  const overlay = document.getElementById('swap-modal');
+  overlay.classList.add('open');
+});
+
+function closeModal() {
+  document.getElementById('swap-modal').classList.remove('open');
+}
+
+document.getElementById('modal-cancel').addEventListener('click', closeModal);
+document.getElementById('swap-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('swap-modal')) closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ── Send swap ──────────────────────────────────────────────────
+document.getElementById('modal-send').addEventListener('click', async () => {
+  const receiver_id      = parseInt(document.getElementById('modal-receiver-id').value);
+  const skill_offered_id = parseInt(document.getElementById('modal-skill-offered').value);
+  const skill_wanted_id  = parseInt(document.getElementById('modal-skill-wanted').value);
+  const message          = document.getElementById('modal-message').value;
+
+  const btn = document.getElementById('modal-send');
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+  try {
+    await apiFetch('/swaps/', {
+      method: 'POST',
+      body: JSON.stringify({ receiver_id, skill_offered_id, skill_wanted_id, message }),
+    });
+    closeModal();
+    showToast('Swap request sent!', '🚀');
+  } catch (err) {
+    const data = err.data || {};
+    const msg = data.detail
+      || data.non_field_errors?.[0]
+      || Object.entries(data).map(([k,v]) => `${k}: ${[].concat(v)[0]}`)[0]
+      || 'Failed to send request';
+    showToast(msg, '❌');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Send Request';
+  }
+});
+
+loadData();
+</script>
+</body>
+</html>
